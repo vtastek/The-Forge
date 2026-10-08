@@ -3171,7 +3171,7 @@ void addSwapChain(Renderer* pRenderer, const SwapChainDesc* pDesc, SwapChain** p
         .Stereo = false,
         .SampleDesc.Count = 1, // If multisampling is needed, we'll resolve it later
         .SampleDesc.Quality = 0,
-        .BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT,
+        .BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT | DXGI_USAGE_SHADER_INPUT, // mgeHost64: the swapchain image is read (APL) when the frame resolves straight into it (hostZeroCopy)
         .BufferCount = pDesc->mImageCount,
         .Scaling = DXGI_SCALING_STRETCH,
         .SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD,
@@ -3241,9 +3241,10 @@ void addSwapChain(Renderer* pRenderer, const SwapChainDesc* pDesc, SwapChain** p
         .mFlags = TEXTURE_CREATION_FLAG_ALLOW_DISPLAY_TARGET,
         .mStartState = RESOURCE_STATE_PRESENT,
     };
-#ifdef AUTOMATED_TESTING
+    // mgeHost64: always an SRV (the buffers carry DXGI_USAGE_SHADER_INPUT above) — hostZeroCopy reads the
+    // image it resolved into (APL). Upstream creates it only under AUTOMATED_TESTING; without it the
+    // descriptor is null and every read returns zero.
     descColor.mDescriptors = DESCRIPTOR_TYPE_TEXTURE;
-#endif
 #if defined(XBOX)
     descColor.mFlags |= TEXTURE_CREATION_FLAG_OWN_MEMORY_BIT;
     pSwapChain->mDx.pPresentQueue = pDesc->mPresentQueueCount ? pDesc->ppPresentQueues[0] : NULL;
