@@ -164,6 +164,24 @@ extern "C" void D3D12MA_ReleaseAllocation(struct D3D12MAAllocation_* pAlloc)
     }
 }
 
+extern "C" void (*gHookAllocationTrack)(const char* pName, uint64_t bytes, int kind, int sign);
+
+// mgeHost64 VRAM LEDGER: on create (sign +1) the allocation takes the resource's name, so the release
+// (sign -1) reports the same name and size without the caller keeping either.
+extern "C" void D3D12MA_TrackAllocation(struct D3D12MAAllocation_* pAlloc, const char* pName, int kind, int sign)
+{
+    if (!pAlloc || !gHookAllocationTrack)
+    {
+        return;
+    }
+    D3D12MAAllocation* a = (D3D12MAAllocation*)pAlloc;
+    if (sign > 0 && pName)
+    {
+        a->SetName(pName);
+    }
+    gHookAllocationTrack(a->GetName(), (uint64_t)a->GetSize(), kind, sign);
+}
+
 extern "C" void D3D12MA_CalculateMemoryUse(struct D3D12MAAllocator_* pAllocator, uint64_t* usedBytes, uint64_t* totalAllocatedBytes)
 {
     D3D12MA::TotalStatistics stats;

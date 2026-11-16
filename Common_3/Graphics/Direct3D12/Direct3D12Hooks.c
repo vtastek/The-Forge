@@ -414,8 +414,20 @@ HRESULT hook_create_cmd(ID3D12Device* pDevice, QueueType queueType, uint32_t nod
 
 void hook_remove_cmd(Cmd* pCmd) { COM_RELEASE(pCmd->mDx.pCmdList); }
 
+// mgeHost64: an application override for every Forge-issued barrier list. The host's async-compute path
+// uses it to adapt barriers recorded into a COMPUTE command list (which cannot hold the pixel-shader
+// read state) and to learn which resources the graphics queue must hand over. NULL = stock behaviour.
+void (*gHookResourceBarrierOverride)(Cmd* pCmd, UINT NumBarriers, const D3D12_RESOURCE_BARRIER* pBarriers) = NULL;
+// mgeHost64 VRAM ledger (Direct3D12Hooks.h).
+void (*gHookAllocationTrack)(const char* pName, uint64_t bytes, int kind, int sign) = NULL;
+
 void hook_resource_barrier(Cmd* pCmd, UINT NumBarriers, const D3D12_RESOURCE_BARRIER* pBarriers)
 {
+    if (gHookResourceBarrierOverride)
+    {
+        gHookResourceBarrierOverride(pCmd, NumBarriers, pBarriers);
+        return;
+    }
     COM_CALL(ResourceBarrier, pCmd->mDx.pCmdList, NumBarriers, pBarriers);
 }
 

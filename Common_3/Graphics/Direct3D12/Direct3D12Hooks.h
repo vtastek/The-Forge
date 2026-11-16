@@ -131,6 +131,11 @@ extern "C"
 
     // Smooth over differences between ID3D12GraphicsCommandList1/ID3D12XboxDmaCommandList
     extern void hook_resource_barrier(Cmd* pCmd, UINT NumBarriers, const D3D12_RESOURCE_BARRIER* pBarriers);
+    // mgeHost64: replaces hook_resource_barrier's ResourceBarrier call when set (Direct3D12Hooks.c).
+    extern void (*gHookResourceBarrierOverride)(Cmd* pCmd, UINT NumBarriers, const D3D12_RESOURCE_BARRIER* pBarriers);
+    // mgeHost64: every D3D12MA allocation, created (+1) and released (-1): name (may be NULL), bytes,
+    // kind 0 = buffer, 1 = texture. May be called from any thread. NULL = no ledger.
+    extern void (*gHookAllocationTrack)(const char* pName, uint64_t bytes, int kind, int sign);
     extern void hook_copy_buffer_region(Cmd* pCmd, ID3D12Resource* pDstBuffer, UINT64 DstOffset, ID3D12Resource* pSrcBuffer,
                                         UINT64 SrcOffset, UINT64 NumBytes);
     extern void hook_copy_texture_region(Cmd* pCmd, const D3D12_TEXTURE_COPY_LOCATION* pDst, UINT DstX, UINT DstY, UINT DstZ,

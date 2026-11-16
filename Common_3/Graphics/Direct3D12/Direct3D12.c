@@ -3511,6 +3511,7 @@ void addBuffer(Renderer* pRenderer, const BufferDesc* pDesc, Buffer** ppBuffer)
         {
             CHECK_HRESULT(D3D12MA_CreateResource(pRenderer->mDx.pResourceAllocator, &alloc_desc, &desc, &pBuffer->mDx.pAllocation,
                                                  &pBuffer->mDx.pResource));
+            D3D12MA_TrackAllocation(pBuffer->mDx.pAllocation, pDesc->pName, 0, +1);
         }
     }
 
@@ -3613,6 +3614,7 @@ void removeBuffer(Renderer* pRenderer, Buffer* pBuffer)
     else
 #endif
     {
+        D3D12MA_TrackAllocation(pBuffer->mDx.pAllocation, NULL, 0, -1);
         D3D12MA_ReleaseAllocation(pBuffer->mDx.pAllocation);
     }
     SAFE_RELEASE(pBuffer->mDx.pResource);
@@ -3754,6 +3756,7 @@ void addTexture(Renderer* pRenderer, const TextureDesc* pDesc, Texture** ppTextu
             {
                 CHECK_HRESULT(D3D12MA_CreateResource(pRenderer->mDx.pResourceAllocator, &alloc_desc, &desc, &pTexture->mDx.pAllocation,
                                                      &pTexture->mDx.pResource));
+                D3D12MA_TrackAllocation(pTexture->mDx.pAllocation, pDesc->pName, 1, +1);
             }
         }
     }
@@ -3984,6 +3987,7 @@ void removeTexture(Renderer* pRenderer, Texture* pTexture)
 
     if (pTexture->mOwnsImage)
     {
+        D3D12MA_TrackAllocation(pTexture->mDx.pAllocation, NULL, 1, -1);
         D3D12MA_ReleaseAllocation(pTexture->mDx.pAllocation);
         SAFE_RELEASE(pTexture->mDx.pResource);
     }

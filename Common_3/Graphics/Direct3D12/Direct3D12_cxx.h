@@ -63,6 +63,8 @@ typedef IDXGIAdapter4 D3D12MA_IDXGIAdapter;
                                           const D3D12_RESOURCE_DESC* pResDesc, struct D3D12MAAllocation_** ppAlloc,
                                           ID3D12Resource** ppResource);
     extern void    D3D12MA_ReleaseAllocation(struct D3D12MAAllocation_* pAlloc);
+    // mgeHost64: names the allocation (on create) and reports it to gHookAllocationTrack.
+    extern void    D3D12MA_TrackAllocation(struct D3D12MAAllocation_* pAlloc, const char* pName, int kind, int sign);
 
     extern void PIX_BeginEvent(ID3D12GraphicsCommandList1* context, float r, float g, float b, const char* pName);
     extern void PIX_EndEvent(ID3D12GraphicsCommandList1* context);
