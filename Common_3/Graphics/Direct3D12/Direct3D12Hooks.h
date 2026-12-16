@@ -136,6 +136,12 @@ extern "C"
     // mgeHost64: every D3D12MA allocation, created (+1) and released (-1): name (may be NULL), bytes,
     // kind 0 = buffer, 1 = texture. May be called from any thread. NULL = no ledger.
     extern void (*gHookAllocationTrack)(const char* pName, uint64_t bytes, int kind, int sign);
+    // mgeHost64 pipeline prefetch: when set, every PSO Forge creates goes through these instead of the device
+    // (the host records the descs and hands back pipelines its worker threads built ahead). Called from any thread.
+    extern HRESULT (*gHookCreateGraphicsPso)(ID3D12Device* pDevice, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pDesc,
+                                             ID3D12PipelineState** ppPipeline);
+    extern HRESULT (*gHookCreateComputePso)(ID3D12Device* pDevice, const D3D12_COMPUTE_PIPELINE_STATE_DESC* pDesc,
+                                            ID3D12PipelineState** ppPipeline);
     extern void hook_copy_buffer_region(Cmd* pCmd, ID3D12Resource* pDstBuffer, UINT64 DstOffset, ID3D12Resource* pSrcBuffer,
                                         UINT64 SrcOffset, UINT64 NumBytes);
     extern void hook_copy_texture_region(Cmd* pCmd, const D3D12_TEXTURE_COPY_LOCATION* pDst, UINT DstX, UINT DstY, UINT DstZ,

@@ -85,11 +85,19 @@ HRESULT hook_create_command_queue(ID3D12Device* pDevice, const D3D12_COMMAND_QUE
     return COM_CALL(CreateCommandQueue, pDevice, pDesc, IID_ARGS(ID3D12CommandQueue, ppQueue));
 }
 
+// mgeHost64 pipeline prefetch (Direct3D12Hooks.h): replaces the two PSO create calls below while set.
+HRESULT (*gHookCreateGraphicsPso)(ID3D12Device* pDevice, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pDesc,
+                                  ID3D12PipelineState** ppPipeline) = NULL;
+HRESULT (*gHookCreateComputePso)(ID3D12Device* pDevice, const D3D12_COMPUTE_PIPELINE_STATE_DESC* pDesc,
+                                 ID3D12PipelineState** ppPipeline) = NULL;
+
 HRESULT hook_create_graphics_pipeline_state(ID3D12Device* pDevice, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pDesc, void* pData,
                                             uint32_t size, ID3D12PipelineState** ppPipeline)
 {
     UNREF_PARAM(pData);
     UNREF_PARAM(size);
+    if (gHookCreateGraphicsPso)
+        return gHookCreateGraphicsPso(pDevice, pDesc, ppPipeline);
     return COM_CALL(CreateGraphicsPipelineState, pDevice, pDesc, IID_ARGS(ID3D12PipelineState, ppPipeline));
 }
 
@@ -98,6 +106,8 @@ HRESULT hook_create_compute_pipeline_state(ID3D12Device* pDevice, const D3D12_CO
 {
     UNREF_PARAM(pData);
     UNREF_PARAM(size);
+    if (gHookCreateComputePso)
+        return gHookCreateComputePso(pDevice, pDesc, ppPipeline);
     return COM_CALL(CreateComputePipelineState, pDevice, pDesc, IID_ARGS(ID3D12PipelineState, ppPipeline));
 }
 
